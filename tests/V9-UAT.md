@@ -1,0 +1,10 @@
+# V9 acceptance checklist (live tests not yet run)
+Use a disposable Supabase project or an isolated backup-restored staging project. Apply the ordered migrations or only V9 to a V8 database. Verify:
+
+1. OPTIONS request for the browser origin returns 204 and CORS headers, including when APWMS_APP_URL is unset. POST without bearer JWT is rejected. Wrong origin cannot create records. An authenticated permitted owner receives a configuration error when mail secrets are absent. Verify actual sender domain and link host.
+2. Invite a controlled mailbox as owner. Inspect Sent state and email content, accept with password and verify actual role. Force provider failure and check history. Do not automatically repeat a request with ambiguous delivery outcome.
+3. Login as each provisioned role. Account menu opens, closes outside/on Escape, displays name once, and offers account and sign-out. Test 360/768/1440px widths. Confirm browser refresh preserves session.
+4. Create a project as owner/PM; key suggestion, title length, required category/type/priority/date/scope, client conditional field, duplicate key/name and manager validation. Confirm creator and owner project memberships and data persistence. Attempt duplicate record and forbidden project creation via direct RPC.
+5. Open project overview and each allowed tab; verify visible counts against authorized records. Add team member, create phase(s), requirement and milestone; reject phase weights >100 and duplicate names via UI and direct RPC. Create a sprint and reject overlapping dates. Open Boards with the correct project selected; create and move work items, reload and verify database records.
+6. Create a second organization and test cross-tenant project IDs, denied writes, client read-only restrictions, QA and employee navigation. Confirm no regressions to V8 onboarding. Verify old project data preserved and approved records not overwritten.
+7. Run npm install, npm test, npm run build, and a real browser E2E suite. A syntax or unit-test pass is not an end-to-end pass.

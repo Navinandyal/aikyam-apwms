@@ -1,0 +1,85 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> aikyam-apwms-studio@12.0.0 test:db
+> node tests/project-delivery-db.mjs
+
+PASS migration 20261124000100_baseline.sql
+PASS migration 20261124000200_workspace.sql
+PASS migration 20261124000300_organization.sql
+PASS migration 20261124000400_demo_and_realtime.sql
+PASS migration 20261124000500_studio.sql
+PASS migration 20261124000600_validation.sql
+PASS migration 20261124000700_forms_and_loading.sql
+PASS migration 20261124000800_email_onboarding.sql
+PASS migration 20261124000900_planning.sql
+PASS migration 20261124001000_workforce.sql
+PASS migration 20261124001200_project_delivery.sql
+PASS migration 20261124001210_workflow_hierarchy.sql
+PASS migration 20261124001220_guided_execution.sql
+PASS V12 migration can be reapplied
+PASS Workflow migration can be reapplied after V12
+PASS Guided execution migration can be reapplied
+PASS Admin sees both projects and grants project access
+PASS No inactive member grant
+PASS No cross-tenant user grant
+PASS No project owner removal
+PASS Employee sees only their assigned project
+PASS Employee cannot create project
+PASS Employee cannot grant access
+PASS Employee cannot create unassigned-project task
+PASS Employee cannot assign a task to another person
+PASS Employee cannot create a planning requirement
+PASS Employee creates only Epic, Feature, Story and Task hierarchy
+PASS Daily Task requires work date
+PASS Invalid parent type rejected
+PASS Employee updates own task
+PASS Optimistic version protection
+PASS Direct table writes remain forbidden
+PASS Coworker can read assigned-project work
+PASS Coworker cannot edit peer task
+PASS QA engineer cannot create a project
+PASS PM has assigned scope only
+PASS PM cannot grant access to unassigned project
+PASS PM cannot access another organization
+PASS Lead sees assigned project only
+PASS Lead can create and owns a new project
+PASS Lead cannot grant project access
+PASS Lead can reassign and complete team tasks
+PASS Lead can plan sprints
+PASS Bug can be created underneath a feature
+PASS Task can be created underneath a bug
+PASS A feature cannot be parented to a bug
+PASS Bug cannot have a task child as parent
+PASS Mixed task-bug parent cycles rejected
+PASS Unscheduled defects can be added to a feature backlog
+PASS Task cannot be created without its story or bug parent
+PASS Story cannot bypass the feature
+PASS New child cannot attach directly to a sprint
+PASS Employee cannot schedule own epic
+PASS Lead attaches epic to a sprint
+PASS New assignment date recorded
+PASS Lead can detach epic
+PASS Feature cannot be created as top-level work
+PASS Existing work item type is immutable
+PASS Legacy orphan remains editable without destructive migration
+PASS Legacy feature can be repaired with valid epic
+PASS Bug cannot skip defect workflow stages
+PASS Direct cross-project bug parenting is rejected
+PASS Employee cannot create a defect without bug authority
+PASS Linked defect and child remain visible in assigned project
+PASS QA lead only sees assigned project
+PASS QA lead can create a project
+PASS QA lead can manage assigned-project team work
+PASS Cannot revoke with unfinished work
+PASS Removal preserves historical work
+PASS Revocation immediately blocks project and work through RLS
+PASS Revoked user cannot create work in removed project
+PASS Revoked user receives access-change notification
+PASS Other tenant cannot read these projects
+PASS Inactive user cannot read any project
+PASS Auditor retains org-wide read scope
+PASS Auditor cannot create tasks
+PASS HR retains project metadata but not task data
+PASS Unassigned client sees no projects
+PASS Membership grant/revoke audit trail recorded
+PASS 66 database behavior checks

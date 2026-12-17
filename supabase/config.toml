@@ -1,0 +1,9 @@
+project_id = "aikyam-apwms"
+[db]
+major_version = 17
+[db.seed]
+enabled = false
+
+[functions.send-employee-invite]
+# JWT is verified using Auth getUser inside the function, not the legacy gateway verifier.
+verify_jwt = false

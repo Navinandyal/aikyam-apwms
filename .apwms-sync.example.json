@@ -1,0 +1,6 @@
+{
+  "enabled": false,
+  "remote": "https://github.com/YOUR_ACCOUNT/YOUR_PRIVATE_REPOSITORY.git",
+  "branch": "apwms-dev",
+  "confirm": "PUSH_REVIEWED_SOURCE_ONLY"
+}

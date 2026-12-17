@@ -1,0 +1,31 @@
+# Optional: import this Blueprint only for a NEW Render service.
+# For an existing service, configure the build/start settings manually.
+services:
+  - type: web
+    name: aikyam-apwms
+    runtime: node
+    plan: free
+    branch: main
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: 24.24.0
+      - key: HOST
+        value: 0.0.0.0
+      - key: VITE_SUPABASE_URL
+        sync: false
+      - key: VITE_SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: APWMS_MAIL_PROVIDER
+        value: resend
+      - key: RESEND_API_KEY
+        sync: false
+      - key: APWMS_INVITE_FROM
+        sync: false
+      # APWMS_APP_URL defaults to RENDER_EXTERNAL_URL. Set manually for a custom domain.
+      - key: VITE_ENABLE_DEMO_LOGIN
+        value: "false"

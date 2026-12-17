@@ -1,0 +1,3 @@
+// Diagnostic only: no bearer token, no employee record, no invitation email.
+const base=process.argv[2]||'http://localhost:5173';
+try{const r=await fetch(new URL('/api/employee-invite',base),{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(8000)});const body=await r.json();console.log(`HTTP ${r.status}: ${body.error||'Unexpected response'}`);if(r.status===401)console.log('Invitation route is reachable and refuses unauthenticated requests. Email credentials and live delivery still require validation.');else process.exitCode=1;}catch(e){console.error('Could not reach the APWMS Node/Vite invitation route:',e.message);process.exitCode=1;}

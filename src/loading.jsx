@@ -1,0 +1,2 @@
+import React from 'react';
+export function Loading({full=false,label='Loading workspace',detail='Preparing your secure workspace…',error=false}){return <div className={full?'boot-screen':'inline-loading'} role="status" aria-live="polite" aria-busy={!error}><div className="loading-mark" aria-hidden="true"><span>A</span></div><div><strong>{label}</strong><p>{detail}</p></div><div className="loading-track" aria-hidden="true"><i/></div></div>}

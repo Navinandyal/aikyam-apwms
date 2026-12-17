@@ -1,0 +1,1 @@
+Full production Vite build passed with required dependencies; Node and UI test files executed successfully. See deployment-results.txt.

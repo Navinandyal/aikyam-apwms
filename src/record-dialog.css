@@ -1,0 +1,27 @@
+/* V12 compact creation/edit layer — existing APWMS ocean/ivory palette. */
+.record-dialog{width:min(720px,calc(100vw - 32px));max-width:720px;max-height:min(88dvh,820px);padding:0;border:1px solid #d5e2e9;border-radius:18px;background:#fff;color:#142b4f;box-shadow:0 30px 90px #142b4f40;overflow:hidden;margin:auto}
+.record-dialog[open]{display:flex;flex-direction:column;animation:rd-in .20s cubic-bezier(.2,.8,.25,1)}
+.record-dialog::backdrop{background:#142b4f66;backdrop-filter:blur(3px);animation:rd-fade .20s ease-out}
+.record-dialog.closing{animation:rd-out .15s ease-in forwards;pointer-events:none}.record-dialog.closing::backdrop{animation:rd-fade .15s reverse forwards}
+.rd-header{flex:0 0 auto;display:flex;align-items:center;gap:13px;padding:18px 22px;border-bottom:1px solid #e0e8ec;background:linear-gradient(110deg,#f0efe0 0%,#f6fbfc 65%);min-width:0}
+.rd-header h2{font-size:19px;line-height:1.2;margin:0 0 5px;font-weight:750;letter-spacing:-.3px}.rd-header p{font-size:12px;color:#56667a;margin:0}
+.rd-symbol{background:#304b8e;color:#fff;width:42px;height:42px;display:grid;place-items:center;border-radius:12px;flex-shrink:0}
+.rd-close{margin-left:auto;background:#fff;border:1px solid #dae3eb;display:grid;place-items:center;padding:8px;border-radius:10px;color:#304b8e;flex-shrink:0}
+.rd-close:hover{background:#e6f6fa}.rd-form{display:flex;flex-direction:column;overflow:hidden;min-height:0;flex:1;margin:0}
+.rd-body{padding:19px 22px 21px;overflow-y:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:thin;scrollbar-color:#a7c4d7 transparent}
+.rd-form fieldset{border:0;padding:0;margin:0;min-width:0}.rd-form fieldset:disabled{opacity:.78}.rd-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+.rd-grid .field{margin:0;min-width:0}.rd-grid .field input,.rd-grid .field select,.rd-grid textarea{width:100%;min-width:0;font-size:13px;background:#fff;border:1px solid #d2dee7;border-radius:9px;padding:9px 11px;min-height:39px}
+.rd-grid .field>span,.rd-grid .field>label{font-size:12px;font-weight:650;color:#30415c}
+.rd-grid .field:has(textarea),.rd-grid .rd-wide,.rd-grid .check{grid-column:1/-1}.rd-grid textarea{min-height:83px;resize:vertical}
+.rd-grid .field:focus-within input,.rd-grid .field:focus-within select,.rd-grid .field:focus-within textarea{border-color:#4688bd;box-shadow:0 0 0 3px #83d7ea36}
+.rd-advanced{margin-top:15px;border:1px solid #e0e8ec;border-radius:11px;background:#fbfdfd}
+.rd-advanced summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;color:#304b8e;padding:11px 13px}
+.rd-advanced summary::-webkit-details-marker{display:none}.rd-advanced summary::after{content:'+';font-size:18px;line-height:1}.rd-advanced[open] summary::after{content:'−'}.rd-advanced>.rd-grid{padding:4px 13px 13px}
+.rd-footer{display:flex;flex:0 0 auto;align-items:center;justify-content:flex-end;gap:9px;padding:13px 22px;border-top:1px solid #e0e8ec;background:#fff;flex-wrap:wrap}
+.rd-footer .rd-caption{margin-right:auto;color:#66758b;font-size:11px}.rd-footer .primary{min-width:116px}.rd-error{margin:10px 22px 0;max-height:100px;overflow-y:auto;flex-shrink:0}
+.rd-discard{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:11px 22px;background:#fff4e0;border-bottom:1px solid #eadcbe;flex-shrink:0}.rd-discard>div{flex:1;min-width:150px}.rd-discard small{display:block}
+.rd-spinner{width:13px;height:13px;border:2px solid #ffffff55;border-top-color:#fff;border-radius:50%;display:inline-block;animation:rd-spin .65s linear infinite;margin-right:6px}
+.rd-comments{margin-top:15px}.rd-comments>summary{cursor:pointer;color:#304b8e;font-weight:700;font-size:13px}.rd-comments .card{box-shadow:none}
+@keyframes rd-spin{to{transform:rotate(360deg)}}@keyframes rd-in{from{opacity:0;transform:translateY(12px) scale(.975)}to{opacity:1;transform:none}}@keyframes rd-out{to{opacity:0;transform:translateY(8px) scale(.98)}}@keyframes rd-fade{from{opacity:0}to{opacity:1}}
+@media(max-width:580px){.record-dialog[open]{margin:auto auto 0;width:100vw;max-width:none;max-height:93dvh;border-radius:18px 18px 0 0}.rd-header,.rd-body,.rd-footer{padding-left:15px;padding-right:15px}.rd-grid{grid-template-columns:1fr;gap:11px}.rd-footer .rd-caption{display:none}.rd-error{margin-left:15px;margin-right:15px}}
+@media(prefers-reduced-motion:reduce){.record-dialog,.record-dialog::backdrop,.rd-spinner{animation:none!important}}

@@ -1,0 +1,18 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> aikyam-apwms-studio@12.0.0 test:ui
+> node tests/workflow-ui.cjs
+
+PASS sole root New epic action and compact required-only form
+PASS Work items expandable tree matches parent-child order
+PASS Feature is created only under Epic root
+PASS User story is created only under Feature child
+PASS Bug is created only under Feature child
+PASS Task is created only under Story child
+PASS Task is created only under Bug child
+PASS invalid shortcuts not rendered
+PASS dirty confirmation and task parent save payload (mock)
+PASS Kanban story card opens full linked-task details
+PASS separate defect cards
+PASS sprint ETA, linked epics and creation without capacity
+PASS Daily updates uses same cards and linked-task dialog

@@ -1,0 +1,14 @@
+AIKYAM APWMS Render deployment readiness (local non-production test fixtures)
+PASS npm ci --include=dev with committed package-lock.json
+PASS full Vite production build with Render env simulation
+PASS service role / email secret canaries absent from dist
+PASS Node web server served actual production bundle and /healthz
+PASS unauthenticated invitation diagnostic returned 401 (no email or DB write)
+PASS 129 unit / regression tests including 7 deployment tests
+PASS 13 UI simulation checks
+PASS 13 SQL migrations and 66 database behavior checks (PGlite)
+PASS npm audit --omit=dev: 0 reported vulnerabilities
+PASS npm audit (all installed packages): 0 reported vulnerabilities
+PASS Nodemailer message generation using local stream transport
+Build warning: JS bundle exceeds Vite's 500 kB recommended chunk size (about 661 kB uncompressed).
+Not verified: actual remote Render deployment, live Supabase credentials, live mail sending or real browser sessions.

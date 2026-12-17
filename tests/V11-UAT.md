@@ -1,0 +1,7 @@
+# V11 manual live checks (not executed here)
+1. Install dependencies and verify startup. Confirm the production build succeeds. Confirm old accounts work.
+2. With valid Google app credentials run `npm run smtp:check`. Test invalid credentials separately; no secret appears in API responses. Confirm correct TLS settings and no email is sent by this command.
+3. Invite a real test user from Employee Management. Verify branded email, one-time link, first password setup, status and permissions. Verify wrong role rejected; inspect audit; test recovery via Supabase Auth SMTP. Do not retry without checking history.
+4. Confirm Attendance & Leave single navigation item and both tabs, desktop/mobile. Check-in/out, calendar, leave application/manager approval and auditor restrictions. Verify existing historical data remains.
+5. Confirm Projects & Planning has only Projects and Requirements. Create and edit project, validate mandatory fields and dates. Toggle card/list filters. Open project, check phase/milestone and team views, work item and sprint tabs. Select project A on Requirements, add requirement and confirm project B does not show it. Clearing selection must hide all requirements. Verify non-member cannot access private project/records. Verify no fabricated progress.
+6. Check narrow/mobile and keyboard interaction. Run migrations on disposable Supabase first. Verify V10 alias fix executes successfully. Do not run baseline on existing database.

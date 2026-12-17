@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {filterItems,backlogWithContext,visibleTree,sprintWorkload,sprintSummary,emptyFilters} from '../src/boards-model.js';
+import {childTypes,canParent,recordType} from '../src/delivery-access.js';
+const record=(id,type,parent_id=null,overrides={})=>({id,title:id,module:type==='Bug'?'bugs':'tasks',project_id:'p',parent_id,owner_id:'u',status:'New',sprint_id:'s',data:{type,estimate:60,priority:'Medium'},...overrides});
+const epic=record('epic','Epic'),feature=record('feature','Feature','epic'),story=record('story','Story','feature'),bug=record('bug','Bug','feature',{status:'Closed'}),task=record('task','Task','story'),fix=record('fix','Task','bug',{owner_id:'qa',status:'Done'}),all=[epic,feature,story,bug,task,fix];
+test('Context retains entire allowed parent branch for matching child',()=>assert.deepEqual(visibleTree(backlogWithContext([task],all)).map(x=>[x.r.id,x.depth]),[['epic',0],['feature',1],['story',2],['task',3]]));
+test('Context cannot reintroduce cross-project or unavailable parents',()=>{const x=record('foreign','Feature','epic',{project_id:'foreign'});assert.deepEqual(backlogWithContext([x],[epic,x]).map(r=>r.id),['foreign']);assert.deepEqual(backlogWithContext([task],[task]).map(r=>r.id),['task'])});
+test('Collapsed branches hide descendants, preserve sibling branches',()=>{assert.deepEqual(visibleTree(all,['story']).map(x=>x.r.id),['epic','feature','story','bug','fix']);assert.deepEqual(visibleTree(all,['epic']).map(x=>x.r.id),['epic']);assert.equal(visibleTree(all)[0].hasChildren,true)});
+test('Work type menus include permitted defect and defect-child types only',()=>{assert.equal(recordType(bug),'Bug');assert.ok(childTypes(feature,true).includes('Bug'));assert.ok(!childTypes(feature,false).includes('Bug'));assert.ok(childTypes(bug,true).includes('Task'));assert.ok(!childTypes(bug,true).includes('Feature'));assert.ok(!canParent('Epic','Bug'))});
+test('Bug filter selects actual defects instead of task fallback',()=>assert.deepEqual(filterItems(all,{...emptyFilters,type:'Bug'},'u',[]).map(r=>r.id),['bug']));
+test('Sprint workload excludes parent effort and separates assignees',()=>{assert.deepEqual(sprintWorkload(all,{id:'s'}),[{owner_id:'u',items:1,remaining:60,completed:0},{owner_id:'qa',items:1,remaining:0,completed:1}]);const summary=sprintSummary(all,{id:'s',data:{capacity:120}});assert.equal(summary.remaining,60);assert.equal(summary.completed,2);assert.equal(summary.load,50)});

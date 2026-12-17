@@ -1,0 +1,18 @@
+# V12 project delivery acceptance
+## Verified locally
+- 122 unit/regression tests across old and new flows.
+- Real local PostgreSQL (PGlite), simulated Auth claims: all 13 SQL migrations apply, V12 plus both workflow upgrades can rerun, 66 database behavior checks pass. The test covers multiple tenants, different roles, grants/removal, open work retention, direct-write denial, RLS, version conflict, hierarchy and notifications. Run npm run test:db.
+- React DOM simulation: 13 checks for guided creation, nested hierarchy, required-only epic modal, inherited context, defect and story cards, task detail popup, sprint ETA and Daily updates. Run npm run test:ui. This uses sample fixtures and a mock save service, not live Supabase.
+- Full frontend bundled with esbuild and a mock Supabase import; JS/JSX/MJS parser pass. No live account or records used.
+- Not tested here: native browser layout/animation and end-to-end live interactions (browser executable missing), real Supabase instance, full Vite production build, SMTP send and provider realtime delivery.
+## Live staging acceptance
+1. Apply upgrade_v12_guided_execution.sql to the current V12 workflow DB. If not yet applied, apply upgrade_v12_workflow.sql first. If still on V11, apply upgrade_v12.sql first (corrected V10 must already be installed). Preserve all environment config and users.
+2. Sign in as Owner/Admin; Employee Management → Project assignments. Assign employee, PM and team lead to project A; assign another employee to project B. Ensure duplicate and inactive employee assignment is blocked. Confirm notification and audit.
+3. Sign in separately as Employee, Developer and QA Engineer: only assigned project appears; no New Project, edit project, plan sprints, edit requirements, manage team or peer assignee control.
+4. From Boards → Work items use New epic, then the Epic row New Feature, Feature row User story or Bug, and Story/Bug row Task. Verify no standalone task, feature or story creation. Confirm inherited project, immutable type and hierarchy path, fold/unfold and matching parent context. Test legacy data preservation and repair. Check status edits and board movement. Test popup opening/closing, Escape, dirty form discard, required field errors, and return to the original view. Attempt direct unauthorized RPCs.
+5. PM, TL and QAL logins: new project self-manager, assigned-project planning/edit, task reassignment to existing project member and sprint management. PM has team membership control within scope; TL/QAL do not. Ordinary QA cannot perform QA Lead operations.
+6. Admin attempts to revoke assigned project manager or someone with unfinished work: rejected. Reassign open work/transfer project manager, then remove membership. Verify employee's project and work access disappear, including direct URL/RPC refresh; previous records remain.
+7. Confirm Owner/Admin broad view, HR/Auditor baseline read, client explicitly shared view, no leakage across orgs.
+8. Confirm existing invitations, password recovery, attendance, leave, approvals and historical daily/time records. Check Daily updates and Kanban use the same linked-task cards. Confirm Queries and Timesheets are removed from the requested navigation. Test real outbound Google SMTP with existing secure server configuration.
+9. Create a sprint without capacity, with date range and ETA. Attach an epic, verify inherited feature/story/task membership and detach it; verify employees cannot schedule epics and completed/cancelled sprints cannot receive new attachments.
+10. Confirm responsive layout at desktop and mobile widths, Ocean & Ivory colors, contrast, keyboard focus, form validation and loading states. Check app starts after refresh.
