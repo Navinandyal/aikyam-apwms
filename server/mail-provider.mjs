@@ -1,9 +1,19 @@
 import {smtpConfig,sendGoogleMail,smtpFailure} from './google-smtp.mjs';
 const address=/^[^\s@<>\r\n]+@[^\s@<>\r\n]+\.[^\s@<>\r\n]+$/;
 const providerName=env=>String(env.APWMS_MAIL_PROVIDER||'google-smtp').trim().toLowerCase();
+const loopback=u=>['localhost','127.0.0.1','[::1]'].includes(u.hostname);
+function asOrigin(value,production=false){
+ try{const u=new URL(String(value||'').trim());if(u.username||u.password||u.pathname!=='/'||u.search||u.hash||!(u.protocol==='https:'||!production&&u.protocol==='http:'&&loopback(u))||production&&loopback(u))return null;return u.origin}catch{return null}
+}
 export function invitationConfig(env) {
- const config={...env,SUPABASE_URL:env.VITE_SUPABASE_URL||env.SUPABASE_URL,SUPABASE_ANON_KEY:env.VITE_SUPABASE_ANON_KEY||env.SUPABASE_ANON_KEY,APWMS_APP_URL:String(env.APWMS_APP_URL||env.RENDER_EXTERNAL_URL||'').trim()};
- return config;
+ const render=env.RENDER==='true'||!!env.RENDER_EXTERNAL_URL,external=asOrigin(env.RENDER_EXTERNAL_URL,true);
+ const explicit=String(env.APWMS_APP_URL||'').trim();
+ let staleLocal=false,staleRender=false;try{const u=new URL(explicit);staleLocal=loopback(u);staleRender=!!external&&u.hostname.endsWith('.onrender.com')&&u.origin!==external}catch{}
+ // Render's platform-provided origin is trusted; stale local .env values must never become email links.
+ const publicApp=render&&(staleLocal||staleRender)?(external||''):explicit||external||'';
+ const configuredOrigins=String(env.APWMS_ALLOWED_ORIGINS||'').split(',').map(x=>asOrigin(x,render)).filter(Boolean);
+ const allowed=[...new Set([...configuredOrigins,...(external?[external]:[])])];
+ return {...env,SUPABASE_URL:env.VITE_SUPABASE_URL||env.SUPABASE_URL,SUPABASE_ANON_KEY:env.VITE_SUPABASE_ANON_KEY||env.SUPABASE_ANON_KEY,APWMS_APP_URL:publicApp,APWMS_ALLOWED_ORIGINS:allowed.join(','),APWMS_PRODUCTION:render};
 }
 export function resendConfig(env){
  const apiKey=String(env.RESEND_API_KEY||'').trim(),from=String(env.APWMS_INVITE_FROM||'').trim();
@@ -15,7 +25,7 @@ export function missingInviteConfig(env){
  if(fields.length)return 'Invitation server needs '+fields.join(', ')+' in server environment variables.';
  try{
   const u=new URL(env.APWMS_APP_URL);
-  if(!['https:','http:'].includes(u.protocol)||u.protocol==='http:'&&!['localhost','127.0.0.1'].includes(u.hostname)||u.username||u.password||u.pathname!=='/'||u.search||u.hash)throw Error();
+  if(!asOrigin(u.toString(),env.APWMS_PRODUCTION))throw Error();
  }catch{return 'Set APWMS_APP_URL to the public application origin, including https:// and no path.';}
  try{
   const provider=providerName(env);

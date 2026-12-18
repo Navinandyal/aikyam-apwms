@@ -38,6 +38,36 @@ try{
  for(const [u,role,code,active] of [[ad,'Admin','AD',true],[pm,'PM','PM',true],[tl,'Lead','TL',true],[qa,'QA','QAL',true],[emp,'Employee','EMP',true],[other,'Dev','DEV',true],[client,'Client','GST',true],[aud,'Auditor','AUD',true],[hr,'HR','HR',true],[out,'Admin','AD',true],[qe,'QA','QAE',true],[inactive,'Employee','EMP',false]]){
   await run('insert into public.memberships(org_id,user_id,name,role,role_code,active,qa_lead,lifecycle) values($1,$2,$3,$4,$5,$6,$7,$8)',[u===out?o2:o,u,code,role,code,active,code==='QAL',active?'active':'suspended']);
  }
+ // New workforce migration: apply again to prove safe upgrade/retry.
+ await db.exec("reset role");
+ await db.exec(readFileSync(new URL('../supabase/upgrade_v12_attendance_company.sql',import.meta.url),'utf8'));check('Attendance/company migration is re-runnable',true);
+ // Old open record reflects a missed checkout from more than 24 hours earlier.
+ const old=(await run("insert into public.workforce_attendance(org_id,user_id,work_date,status,work_mode,check_in) values($1,$2,((now()-interval '49 hours') at time zone 'Asia/Kolkata')::date,'Present','Office',now()-interval '49 hours') returning id,work_date",[o,emp])).rows[0];
+ await as(emp);
+ const snap=async date=>(await run('select public.wf_snapshot($1,$2::date) as v',[o,date])).rows[0].v;
+ const beforePunch=await snap('2025-01-01');
+ check('Open check-in survives viewing a different month',(beforePunch.open_checkin?.id===old.id)&&!!beforePunch.server_now);
+ await reject('Cannot check in twice while overdue',()=>run("select public.wf_clock($1,'in','Office','',null)",[o]),/already have an open/);
+ await run("select public.wf_clock($1,'out','Office','',null)",[o]);
+ const afterPunch=await snap(new Date(old.work_date).toISOString().slice(0,10));
+ check('Employee self-checkout after >24h succeeds and stays on original day',!afterPunch.open_checkin&&afterPunch.last_checkin?.id===old.id&&Date.parse(afterPunch.last_checkin.check_out)>Date.parse(afterPunch.last_checkin.check_in));
+ check('Register stores full elapsed time',afterPunch.attendance.some(r=>r.id===old.id&&r.minutes>=49*60&&!!r.check_out));
+ await reject('Duplicate checkout blocked',()=>run("select public.wf_clock($1,'out','Office','',null)",[o]),/No open check-in/);
+ await reject('Employee cannot directly alter attendance',()=>run("update public.workforce_attendance set check_out=now() where id=$1",[old.id]),/permission denied/);
+ await run("select public.wf_clock($1,'in','Remote','Home',null)",[o]);const fresh=await snap('2025-01-01');
+ check('Employee can start a new day after clearing overdue check-in',!!fresh.open_checkin&&fresh.open_checkin.id!==old.id&&!!fresh.today_record);
+ await run("select public.wf_clock($1,'out','Remote','Home',null)",[o]);
+ await reject('Employee cannot update company details',()=>run("select public.org_save_company_profile($1,'Company','Asia/Kolkata','delivery-a','{}')",[o]),/Forbidden/);
+ await as(ad);
+ const flag=(await run("select detail from public.audit_log where org_id=$1 and record_id=$2 and action='CHECK_OUT'",[o,old.id])).rows[0];
+ check('Long check-out flagged in audit trail',flag?.detail?.requires_review===true);
+ await run("select public.org_save_company_profile($1,'Delivery A','Asia/Kolkata','delivery-a',$2::jsonb)",[o,JSON.stringify({industry:'Technology',email:'ops@example.invalid',website:'https://example.invalid'})]);
+ check('Admin company profile persists',(await run('select company_profile from public.organizations where id=$1',[o])).rows[0].company_profile.industry==='Technology');
+ await reject('Reject unknown company fields',()=>run("select public.org_save_company_profile($1,'Company','Asia/Kolkata','delivery-a','{\"secret\":\"no\"}'::jsonb)",[o]),/Invalid company profile field/);
+ await as(out);await reject('Cross-tenant company profile update denied',()=>run("select public.org_save_company_profile($1,'Other','Asia/Kolkata','delivery-a','{}')",[o]),/Forbidden/);
+ await as(aud);await reject('Auditor cannot check in',()=>run("select public.wf_clock($1,'in','Office','',null)",[o]),/Forbidden/);
+ await db.exec("reset role");
+ await reject('Chronology constraint still denies checkout before check-in',()=>run("update public.workforce_attendance set check_out=check_in-interval '1 second' where id=$1",[old.id]),/check constraint/);
  await as(ad);const a=await proj('Assigned project','PROJA',pm),b=await proj('Unassigned project','PROJB',ad);
  for(const u of [tl,qa,emp,other,qe])await members(a,u);
  check('Admin sees both projects and grants project access', (await seen()).size===2);

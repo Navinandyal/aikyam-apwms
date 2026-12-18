@@ -1,0 +1,22 @@
+/* People operations — Ocean & Ivory design system. Scoped to organization/employee screens. */
+.org-workspace{--people-line:#dce4e9;--people-ink:#182f53;--people-blue:#304b8e;--people-aqua:#83d7ea;--people-mute:#61748a;display:grid;gap:15px}
+.org-workspace .pagehead{margin-bottom:0}
+.org-workspace .card{border:1px solid var(--people-line);box-shadow:0 4px 16px #304b8e09;border-radius:14px;padding:20px;margin-bottom:0}
+.org-workspace .org-tabs{margin:0;gap:4px;overflow:auto;padding:5px;border:1px solid #dce9ed;border-radius:12px;background:#f9fcfd;scrollbar-width:none}
+.org-workspace .org-tabs button{white-space:nowrap;border-radius:8px}
+.org-workspace .org-tabs .selected{background:#def2f7;color:#304b8e;font-weight:700}
+.org-workspace .section-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:15px}
+.org-workspace h3{font-size:16px;color:var(--people-ink);margin:0 0 5px}
+.company-hero{display:flex;align-items:center;gap:18px;background:linear-gradient(112deg,#fff 56%,#e4f5fa);border-top:3px solid #4688bd!important}
+.company-mark{width:66px;height:66px;border:1px solid #bde6ed;background:#e4f5fa;color:#304b8e;border-radius:15px;display:grid;place-items:center;flex-shrink:0}
+.company-identity{flex:1;min-width:0}.company-identity h2{margin:4px 0;font-size:clamp(20px,2.1vw,28px);overflow-wrap:anywhere}.company-identity p{margin:0;color:var(--people-mute)}
+.org-workspace .org-stat-grid{grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin:0;gap:12px}.org-workspace .org-stat{padding:16px;display:flex;align-items:center;gap:12px}
+.company-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:15px;align-items:start}.company-aside{display:grid;gap:15px}
+.people-details{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}.people-details>div{padding:12px 0;border-bottom:1px solid #edf1f3;min-width:0}.people-details dt{font-size:11px;font-weight:600;color:var(--people-mute);margin-bottom:5px}.people-details dd{font-size:13px;font-weight:550;color:var(--people-ink);white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.company-aside .people-details,.people-cert .people-details{grid-template-columns:1fr}.company-about{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--people-mute);padding-top:8px}.people-span{grid-column:1/-1}
+.people-hero-facts{flex:1;min-width:250px}.people-hero-facts .people-details{grid-template-columns:repeat(2,minmax(110px,1fr))}
+.people-skill-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.people-skill-summary .card{display:flex;align-items:center;gap:12px;padding:16px}.people-skill-summary small{display:block;color:var(--people-mute)}.people-skill-summary strong{display:block;font-size:25px;color:var(--people-blue);margin-top:3px}
+.people-level{display:grid;gap:6px;min-width:115px}.people-level>div{display:flex;gap:3px}.people-level i{height:5px;width:15px;background:#d9e3e8;border-radius:4px}.people-level i.filled{background:#4688bd}.people-cert-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:12px}.people-cert{padding:16px;border:1px solid #dce4e9;border-radius:12px;background:#fafdff}.people-cert h4{font-size:15px;margin:6px 0;color:#182f53}.people-cert p{margin:0;color:#61748a}.people-cert .btn{margin-top:14px;display:inline-block;text-decoration:none}.people-empty{display:grid;justify-items:center;gap:8px;background:#f7fbfc;border:1px dashed #d4e4eb;border-radius:10px;padding:28px;color:#61748a}.people-empty svg{color:#4688bd}.people-empty b{color:#304b8e}.people-profile-section .people-details{grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}
+.org-workspace .org-profile-grid{gap:15px;align-items:start}
+@media(max-width:850px){.company-layout{grid-template-columns:1fr}.company-hero{flex-wrap:wrap}.people-hero-facts{min-width:100%}.people-skill-summary{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}
+@media(max-width:520px){.org-workspace .card{padding:15px}.people-details{grid-template-columns:1fr}.company-mark{width:48px;height:48px}.company-hero .primary{width:100%}.people-skill-summary{grid-template-columns:1fr}}

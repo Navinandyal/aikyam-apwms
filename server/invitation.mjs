@@ -34,7 +34,7 @@ export function invitationHandler(env, dependencies = {}) {
             catch { /* ignore invalid entries */ }
         }
         if (origin && !allowed.has(origin))
-            return reply(403, { error: 'Application origin not allowed. Set APWMS_ALLOWED_ORIGINS or APWMS_APP_URL to match the browser origin.' });
+            return reply(403, { error: 'This application URL is not authorized for invitations. Ask your administrator to add this exact HTTPS origin in Render APWMS_ALLOWED_ORIGINS (or set APWMS_APP_URL to your custom domain).' });
         try {
             const auth = req.headers.get('authorization') || '';
             if (!auth.startsWith('Bearer '))

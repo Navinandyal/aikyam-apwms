@@ -1,0 +1,9 @@
+AIKYAM APWMS V12 attendance, people and production URL maintenance — 18 December 2026
+PASS Vite production build (test-only public Supabase config)
+PASS 133 unit/regression tests, including attendance time, password reset redirect, company validation and origin allowlist
+PASS 14 sequential SQL migrations in local PostgreSQL-compatible PGlite
+PASS 81 database behavior checks, including migration reapplication, 49-hour self-checkout, original date, new check-in, RBAC, audit flag, chronology and company profile
+PASS 13 existing workflow UI simulations
+PASS 5 additional people/attendance/recovery UI simulations
+No production data, live Supabase, actual Render deployment, browser security policy, or real email delivery exercised.
+Build includes the existing non-blocking Vite chunk size warning (about 674 kB uncompressed).

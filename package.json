@@ -18,7 +18,8 @@
     "invite:check:server": "node scripts/check-invitation-server.mjs",
     "smtp:check": "node --env-file-if-exists=.env scripts/check-smtp.mjs",
     "test:db": "node tests/project-delivery-db.mjs",
-    "test:ui": "node tests/workflow-ui.cjs"
+    "test:ui": "node tests/workflow-ui.cjs",
+    "test:people-ui": "node tests/people-attendance-ui.cjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.4",
