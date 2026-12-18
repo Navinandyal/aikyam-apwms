@@ -128,3 +128,6 @@ git commit -m "Fix attendance checkout and production employee flows"
 git push
 ```
 Do not commit any actual .env, private keys, database dumps or employee exports. The ZIP contains no production credentials. The local Windows Smart App Control Rollup block is a separate OS policy issue; Render builds on Linux.
+
+### Existing service: Gmail sender via HTTPS (Render Free)
+Direct SMTP is blocked on Render Free. The updated server supports `APWMS_MAIL_PROVIDER=gmail-api` using Google OAuth with the `gmail.send` scope. See [ENGINEERING_AND_MAIL.md](ENGINEERING_AND_MAIL.md) for exact environment variables and OAuth configuration. Explicit runtime provider settings in Render must be changed; updating source alone cannot change the service environment. Apply `supabase/upgrade_v12_engineering.sql` to the existing database before using Engineering & Quality.

@@ -41,6 +41,7 @@ try{
  // New workforce migration: apply again to prove safe upgrade/retry.
  await db.exec("reset role");
  await db.exec(readFileSync(new URL('../supabase/upgrade_v12_attendance_company.sql',import.meta.url),'utf8'));check('Attendance/company migration is re-runnable',true);
+ await db.exec(readFileSync(new URL('../supabase/upgrade_v12_engineering.sql',import.meta.url),'utf8'));check('Engineering migration is re-runnable',true);
  // Old open record reflects a missed checkout from more than 24 hours earlier.
  const old=(await run("insert into public.workforce_attendance(org_id,user_id,work_date,status,work_mode,check_in) values($1,$2,((now()-interval '49 hours') at time zone 'Asia/Kolkata')::date,'Present','Office',now()-interval '49 hours') returning id,work_date",[o,emp])).rows[0];
  await as(emp);
@@ -130,12 +131,50 @@ try{
 
  await reject('Bug cannot skip defect workflow stages',async()=>update(await record(bug),{status:'Closed'}),/Invalid bug transition/);
  await reject('Direct cross-project bug parenting is rejected',()=>save({module:'bugs',title:'Wrong project',project:l,owner:tl,parent:feature,data:bugData,status:'New'}),/Invalid parent|Sprint must belong/);
- await as(emp);await reject('Employee cannot create a defect without bug authority',()=>save({module:'bugs',title:'Unauthorized bug',project:a,owner:emp,parent:story,sprint:sp,data:bugData,status:'New'}),/Create forbidden/);
+ await as(emp);await reject('Employee cannot bypass required defect parent',()=>save({module:'bugs',title:'Unauthorized bug',project:a,owner:emp,parent:story,sprint:sp,data:bugData,status:'New'}),/compatible parent|Only epics/);
  await as(tl);check('Linked defect and child remain visible in assigned project',!!await record(bug)&&!!await record(fixTask));
 
  await as(qa);check('QA lead only sees assigned project',(await seen()).size===1&&(await seen()).has(a));
  const q=await proj('QA lead project','QALEAD',qa);check('QA lead can create a project',(await seen()).has(q));
  await update(await record(daily),{owner:other,status:'Done'});check('QA lead can manage assigned-project team work',(await record(daily)).owner_id===other);
+ // Engineering workflow through real guarded database RPCs.
+ await as(tl);const engTask=await save({project:a,owner:other,parent:story,title:'Reviewed API task',data:{type:'Task',priority:'High',discipline:'API'}});
+ await as(other);const ref=await save({module:'development',project:a,owner:other,title:'API pull request',data:{discipline:'API',description:'Authentication change',work_id:engTask,provider:'GitHub',link_type:'Pull request',url:'https://github.com/example/project/pull/1'}});
+ check('Manual code reference is linked without completing task',(await record(ref)).data.work_id===engTask&&(await record(engTask)).status==='New');
+ await reject('Repository URL/provider mismatch rejected',()=>save({module:'development',project:a,owner:other,title:'Invalid link',data:{discipline:'API',description:'Link',work_id:engTask,provider:'GitHub',link_type:'Commit',url:'https://example.com/x'}}),/provider and reference/);
+ const rev=await save({module:'reviews',project:a,owner:other,title:'Review API change',status:'Draft',data:{work_id:engTask,reviewer_id:tl,url:'https://github.com/example/project/pull/1'}});
+ await update(await record(rev),{status:'Submitted'});
+ await reject('Unapproved code review blocks Done',async()=>update(await record(engTask),{status:'Done'}),/Code review/);
+ await as(pm);await reject('Non-assigned reviewer cannot approve',async()=>update(await record(rev),{status:'Approved'}),/Approval forbidden/);
+ await as(tl);await update(await record(rev),{status:'In Review'});await update(await record(rev),{status:'Approved'});await update(await record(engTask),{status:'Done'});check('Independent assigned reviewer approves; task can complete',(await record(rev)).status==='Approved'&&(await record(engTask)).status==='Done');
+ await as(qa);const plan=await save({module:'testplans',project:a,owner:qa,title:'Portal quality plan',status:'Draft',data:{objectives:'Verify API',scope:'Portal',environment:'QA',start:'2026-12-01',due:'2026-12-31'}});
+ const tc=await save({module:'testcases',project:a,owner:qe,title:'Verify login',status:'Draft',data:{plan_id:plan,work_id:story,type:'Functional',priority:'Critical',steps:'Open and log in',expected:'Welcome'}});
+ await update(await record(tc),{status:'Ready'});await update(await record(plan),{status:'Active'});
+ const tr=await save({module:'testruns',project:a,owner:qa,title:'Build 1 run',status:'Planned',data:{plan_id:plan,environment:'QA',build:'1.0.0'}});
+ const rs=(await run("select * from public.records where module='testresults' and data->>'run_id'=$1",[tr])).rows;assert.equal(rs.length,1);const result=rs[0].id;
+ check('Run automatically snapshots ready cases and assigned tester',rs[0].owner_id===qe&&JSON.parse(rs[0].data.snapshot).expected==='Welcome');
+ await update(await record(tc),{data:{...(await record(tc)).data,expected:'New expected result'}});
+ check('Historical snapshot survives test case editing',JSON.parse((await record(result)).data.snapshot).expected==='Welcome');
+ await as(qe);await reject('Planned run cannot accept outcomes',async()=>update(await record(result),{status:'Passed'}),/Start the test run/);
+ await as(qa);await update(await record(tr),{status:'In Progress'});await reject('Pending cases block run completion',async()=>update(await record(tr),{status:'Completed'}),/Complete all test results/);
+ await as(qe);await reject('Failed result requires defect or reason',async()=>update(await record(result),{status:'Failed',data:{...(await record(result)).data,actual:'Failed'}}),/Link a defect/);
+ await update(await record(result),{status:'Failed',data:{...(await record(result)).data,actual:'Failed',bug_id:bug}});
+ await as(tl);await update(await record(bug),{status:'Assigned'});await update(await record(bug),{status:'In Progress'});await update(await record(bug),{status:'Fixed',data:{...(await record(bug)).data,resolution:'Fix applied'}});await update(await record(bug),{status:'Ready for Retest'});
+ check('Fixed defect triggers retest requirement',(await record(result)).status==='Retest Required');
+ await as(qe);await update(await record(result),{status:'Passed',data:{...(await record(result)).data,actual:'Retest succeeded'}});
+ await as(qa);await update(await record(bug),{status:'Retested',data:{...(await record(bug)).data,resolution:'Verified'}});await update(await record(tr),{status:'Completed'});
+ check('QA execution completes after retest',(await record(tr)).status==='Completed');
+ await as(qe);await reject('Completed run locks results',async()=>update(await record(result),{status:'Failed'}),/completed runs are locked/);
+ await as(pm);const rel=await save({module:'release',project:a,owner:pm,title:'1.0.0',status:'Draft',data:{environment:'Production',due:'2026-12-31',run_id:tr,gate:'Release notes',rollback:'Revert build'}});
+ await reject('Production submit without QA sign-off is blocked',async()=>update(await record(rel),{status:'Submitted'}),/QA lead sign-off/);
+ await as(qe);await reject('QA engineer cannot sign off production release',()=>save({module:'releaseqa',project:a,owner:qe,title:'Sign-off',status:'Draft',data:{release_id:rel,notes:'Tested'}}),/Create forbidden/);
+ await as(qa);const sign=await save({module:'releaseqa',project:a,owner:qa,title:'Sign-off',status:'Draft',data:{release_id:rel,notes:'Run completed with evidence'}});
+ await update(await record(sign),{status:'Approved'});
+ await as(pm);await update(await record(rel),{status:'Submitted'});await reject('Release owner cannot self approve',async()=>update(await record(rel),{status:'Approved'}),/Approval forbidden/);
+ await as(ad);await update(await record(rel),{status:'Approved'});
+ await as(pm);await update(await record(rel),{status:'Deployed',data:{...(await record(rel)).data,verification:'Smoke checks passed'}});
+ check('Production deploy recorded only after independent QA and management approval',(await record(rel)).status==='Deployed');
+ await as(out);check('Cross-tenant engineering records hidden',!await record(result)&&!await record(rel));
  await as(ad);await reject('Cannot revoke with unfinished work',()=>members(a,emp,false),/unfinished work/);
  for(const id of [epic,feature,story])await update(await record(id),{owner:other,status:'Done'});
  await members(a,emp,false);check('Removal preserves historical work',!!await record(epic));

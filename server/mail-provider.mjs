@@ -1,6 +1,14 @@
+import {gmailApiConfig,sendGmailApi} from './gmail-api.mjs';
 import {smtpConfig,sendGoogleMail,smtpFailure} from './google-smtp.mjs';
 const address=/^[^\s@<>\r\n]+@[^\s@<>\r\n]+\.[^\s@<>\r\n]+$/;
-const providerName=env=>String(env.APWMS_MAIL_PROVIDER||'google-smtp').trim().toLowerCase();
+export function providerName(env){
+ const provider=String(env.APWMS_MAIL_PROVIDER||'auto').trim().toLowerCase();
+ if(provider!=='auto')return provider;
+ if(env.GMAIL_CLIENT_ID||env.GMAIL_REFRESH_TOKEN)return 'gmail-api';
+ if(env.RESEND_API_KEY)return 'resend';
+ if(env.APWMS_PRODUCTION||env.RENDER==='true'||env.RENDER_EXTERNAL_URL)return 'gmail-api';
+ return 'google-smtp';
+}
 const loopback=u=>['localhost','127.0.0.1','[::1]'].includes(u.hostname);
 function asOrigin(value,production=false){
  try{const u=new URL(String(value||'').trim());if(u.username||u.password||u.pathname!=='/'||u.search||u.hash||!(u.protocol==='https:'||!production&&u.protocol==='http:'&&loopback(u))||production&&loopback(u))return null;return u.origin}catch{return null}
@@ -29,9 +37,10 @@ export function missingInviteConfig(env){
  }catch{return 'Set APWMS_APP_URL to the public application origin, including https:// and no path.';}
  try{
   const provider=providerName(env);
-  if(provider==='google-smtp')smtpConfig(env);
+  if(provider==='google-smtp'){if(String(env.APWMS_RENDER_PLAN||'').toLowerCase()==='free')throw Error('Render Free blocks SMTP. Set APWMS_MAIL_PROVIDER=gmail-api or resend and configure its HTTPS credentials.');smtpConfig(env);}
+  else if(provider==='gmail-api')gmailApiConfig(env);
   else if(provider==='resend')resendConfig(env);
-  else throw Error('APWMS_MAIL_PROVIDER must be google-smtp or resend.');
+  else throw Error('APWMS_MAIL_PROVIDER must be auto, google-smtp, gmail-api or resend.');
   return '';
  }catch(e){return e.message}
 }
@@ -49,12 +58,23 @@ export async function sendResendMail(env,message,fetcher=fetch){
 }
 export function sendInviteMail(env,message,dependencies={}){
  const p=providerName(env);
+ if(p==='gmail-api')return sendGmailApi(env,message,dependencies.fetcher);
  if(p==='resend')return sendResendMail(env,message,dependencies.fetcher);
  if(p==='google-smtp'){const {invitationId,...payload}=message;return sendGoogleMail(env,payload,dependencies.createTransport)}
  throw Error('Invalid mail provider');
 }
 export function inviteMailFailure(env,e){
- if(providerName(env)!=='resend')return smtpFailure(e);
+ const provider=providerName(env);
+ if(provider==='gmail-api'){
+  if(e?.stage==='token'&&e?.code==='GMAIL_REJECTED')return 'Gmail OAuth authorization failed. Check OAuth client credentials, the refresh token and gmail.send permission.';
+  if(e?.status===401||e?.status===403)return 'Gmail API authorization failed. Enable Gmail API and grant gmail.send permission to the sender.';
+  if(e?.status===429)return 'Gmail API quota reached. Check invitation history before resending.';
+  return 'Gmail API did not confirm the invitation. Check Google account and invitation history before resending.';
+ }
+ if(provider==='google-smtp'){
+  const message=smtpFailure(e);
+  return env.APWMS_PRODUCTION&&message.includes('connection failed')?'Google SMTP cannot connect from Render. Free services block ports 465 and 587. Use APWMS_MAIL_PROVIDER=gmail-api (Google OAuth over HTTPS) or resend, or upgrade to a paid Render service. Check invitation history before resending.':message;
+ }
  if(e?.status===401||e?.status===403)return 'Email API authorization failed. Check the Resend API key and verified sending domain.';
  if(e?.status===429)return 'Email API rate limit reached. Check invitation history before retrying.';
  if(e?.code==='RESEND_REJECTED')return 'Email API rejected the invitation. Verify the recipient, sending domain and account configuration.';

@@ -1,0 +1,71 @@
+Engineering and mail update verification — isolated test environment
+Unit and integration (Node):
+ℹ tests 143
+ℹ suites 0
+ℹ pass 143
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7511.554302
+Database (PGlite, simulated Supabase authenticated roles):
+PASS Failed result requires defect or reason
+PASS Fixed defect triggers retest requirement
+PASS QA execution completes after retest
+PASS Completed run locks results
+PASS Production submit without QA sign-off is blocked
+PASS QA engineer cannot sign off production release
+PASS Release owner cannot self approve
+PASS Production deploy recorded only after independent QA and management approval
+PASS Cross-tenant engineering records hidden
+PASS Cannot revoke with unfinished work
+PASS Removal preserves historical work
+PASS Revocation immediately blocks project and work through RLS
+PASS Revoked user cannot create work in removed project
+PASS Revoked user receives access-change notification
+PASS Other tenant cannot read these projects
+PASS Inactive user cannot read any project
+PASS Auditor retains org-wide read scope
+PASS Auditor cannot create tasks
+PASS HR retains project metadata but not task data
+PASS Unassigned client sees no projects
+PASS Membership grant/revoke audit trail recorded
+PASS 100 database behavior checks
+Existing guided execution UI (JSDOM, mocked services):
+PASS sole root New epic action and compact required-only form
+PASS Work items expandable tree matches parent-child order
+PASS Feature is created only under Epic root
+PASS User story is created only under Feature child
+PASS Bug is created only under Feature child
+PASS Task is created only under Story child
+PASS Task is created only under Bug child
+PASS invalid shortcuts not rendered
+PASS dirty confirmation and task parent save payload (mock)
+PASS Kanban story card opens full linked-task details
+PASS separate defect cards
+PASS sprint ETA, linked epics and creation without capacity
+PASS Daily updates uses same cards and linked-task dialog
+Existing people & attendance UI:
+PASS live overdue check-out timer advances then freezes
+PASS company details modal saves and refreshes
+PASS compact skill popup saves real RPC payload
+PASS certification popup saves and displays credential card
+PASS recovery link requires explicit verification action
+Engineering UI:
+PASS development displays scoped disciplines and real records
+PASS reviews queue and create action
+PASS QA tabs, run result, linked defect action
+PASS defect reporting preserves parent feature
+PASS release gate and QA sign-off
+Production build:
+computing gzip size...
+dist/index.html                   1.23 kB │ gzip:   0.72 kB
+dist/assets/index-C9LbOi3n.css   95.48 kB │ gzip:  19.66 kB
+dist/assets/index-uQhAdcog.js   698.33 kB │ gzip: 201.95 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 10.48s
+Limitations: no live Render/Supabase/Google authentication or inbox delivery tested; tests use fixtures and mocked email transport.

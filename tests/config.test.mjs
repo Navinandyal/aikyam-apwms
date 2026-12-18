@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {roles,matrix,permission,modules,weightedProgress,bugTransitions,csv} from '../src/config.js';import {readFileSync} from 'node:fs';
-const sql=readFileSync(new URL('../supabase/schema.sql',import.meta.url),'utf8');
+const sql=readFileSync(new URL('../supabase/schema.sql',import.meta.url),'utf8')+readFileSync(new URL('../supabase/upgrade_v12_engineering.sql',import.meta.url),'utf8');
 test('all sixteen access areas have ten roles and SQL matches matrix',()=>{assert.equal(Object.keys(matrix).length,16);assert.equal(roles.length,10);for(const [a,p] of Object.entries(matrix)){assert.equal(p.split(' ').length,10);roles.forEach(r=>assert.ok(sql.includes(`('${a}','${r}','${permission(r,a)}')`)))}});
 test('matrix denies client edits and all client private modules',()=>{for(const a of ['employees','daily','time','leave','performance','audit','settings'])assert.equal(permission('Client',a),'-');for(const a of Object.keys(matrix))assert.ok(['-','S'].includes(permission('Client',a)))});
 test('QA role can report bugs but developer is not QA approver',()=>{assert.equal(permission('QA','testing'),'EA');assert.equal(permission('Dev','testing'),'E');assert.ok(bugTransitions['Ready for Retest'].includes('Retested'));assert.ok(!bugTransitions.New.includes('Closed'));});

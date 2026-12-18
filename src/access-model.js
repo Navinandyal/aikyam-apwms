@@ -12,6 +12,7 @@ export function screenAllowed(member,id){
  if(id==='settings')return ['Owner','Admin','Auditor'].includes(r);
  if(id==='organization')return ['Owner','Admin','HR','Auditor'].includes(r);
  if(id==='employees')return r!=='Client';
+ if(r==='Employee'&&['bugs','release'].includes(id))return true;
  return permission(r,byId[id]?.area)!=='-';
 }
 export function roleTabs(role,screen,items){
